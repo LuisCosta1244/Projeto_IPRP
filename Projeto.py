@@ -241,6 +241,75 @@ def gerar_texto_n(modelo, n_frases):
     return formatar(todos_tokens)
 
 
+# inicio do 4
+
+
+#4.1
+def distribuicao_temp(sucessores, T):
+    # Calcula contagem(w) ** (1/T) para cada palavra e a soma total
+    pesos = {}
+    soma = 0.0
+    for palavra, contagem in sucessores.items():
+        p = contagem ** (1 / T)
+        pesos[palavra] = p
+        soma += p
+
+    # Normaliza cada peso pela soma para obter probabilidades (entre 0 e 1)
+    dist = {}
+    for palavra, p in pesos.items():
+        dist[palavra] = p / soma
+    return dist
+
+
+def escolher_proxima_temp(sucessores, T):
+    dist = distribuicao_temp(sucessores, T)
+    r = random.random()  # Decimal aleatório entre 0.0 e 1.0
+    acumulado = 0.0
+    ultima = ""
+    for palavra, prob in dist.items():
+        ultima = palavra
+        acumulado += prob
+        if acumulado >= r:
+            return palavra
+    # Proteção caso a soma dos floats fique em 0.9999999999999999
+    return ultima
+
+
+def gerar_temp(modelo, T, max_tokens=40):
+    # Mesma lógica do 3.2, mas usa escolher_proxima_temp em vez de escolher_proxima
+    possiveis = []
+    for ctx in modelo:
+        if ctx[0] == ".":
+            tem_fim = False
+            for tok in ctx[1:]:
+                if tok in FIM:
+                    tem_fim = True
+            if not tem_fim:
+                possiveis.append(ctx)
+
+    if not possiveis:
+        return []
+
+    contexto = random.choice(possiveis)
+    frase = list(contexto[1:])
+
+    while (len(frase) == 0 or frase[-1] not in FIM) and len(frase) < max_tokens:
+        if contexto not in modelo or not modelo[contexto]:
+            break
+        novo = escolher_proxima_temp(modelo[contexto], T)
+        frase.append(novo)
+        contexto = contexto[1:] + (novo,)
+
+    return frase
+
+
+#4.2
+def guardar_texto(texto, nome):
+    # Abre o ficheiro em modo de escrita ("w") com UTF-8 e grava a string
+    with open(nome, "w", encoding="utf-8") as f:
+        f.write(texto)
+
+
         
 def main():
     print(info(extrair_corpo(ler_linhas("texto.txt"))))
