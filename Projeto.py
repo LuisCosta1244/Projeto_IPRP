@@ -246,7 +246,7 @@ def gerar_texto_n(modelo, n_frases):
 
 #4.1
 def distribuicao_temp(sucessores, T):
-    # Calcula contagem(w) ** (1/T) para cada palavra e a soma total
+    # Calcula contagem ** (1/T) para cada palavra e a soma total
     pesos = {}
     soma = 0.0
     for palavra, contagem in sucessores.items():
@@ -282,7 +282,7 @@ def gerar_temp(modelo, T, max_tokens=40):
         if ctx[0] == ".":
             tem_fim = False
             for tok in ctx[1:]:
-                if tok in FIM:
+                if tok in fim:
                     tem_fim = True
             if not tem_fim:
                 possiveis.append(ctx)
@@ -293,7 +293,7 @@ def gerar_temp(modelo, T, max_tokens=40):
     contexto = random.choice(possiveis)
     frase = list(contexto[1:])
 
-    while (len(frase) == 0 or frase[-1] not in FIM) and len(frase) < max_tokens:
+    while (len(frase) == 0 or frase[-1] not in fim) and len(frase) < max_tokens:
         if contexto not in modelo or not modelo[contexto]:
             break
         novo = escolher_proxima_temp(modelo[contexto], T)
