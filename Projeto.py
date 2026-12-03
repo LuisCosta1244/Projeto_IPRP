@@ -157,8 +157,90 @@ def formatar(tokens):
             
     return resultado
 
-def gerar_texto(modelo)
+def gerar_texto(modelo, n_frase):
+    todos_tokens = []
+    for i in range (n_frase):
+        frase = gerar_frase(modelo)
+        todos_tokens.extend(frase) # adiciona os tokens da frase à lista geral
+    return formatar(todos_tokens) # formata a lista de tokens em uma string
         
+        
+# inicio do 3
+
+#3.1
+
+def construir_modelo(tokens, n):
+    modelo = {}  # Dicionário principal: contexto -> tokens seguintes e respetivas contagens
+
+    # Percorre as posições que ainda têm n tokens de contexto
+    # e um token seguinte
+    for i in range(len(tokens) - n):
+
+        # Guarda os n tokens consecutivos como tuplo
+        # Este tuplo será a chave do modelo
+        contexto = tuple(tokens[i:i+n])
+
+        # Obtém o token que aparece imediatamente depois do contexto
+        seguinte = tokens[i+n]
+
+        # Se o contexto ainda não existe, cria o seu dicionário de sucessores
+        if contexto not in modelo:
+            modelo[contexto] = {}
+
+        # Se este token seguinte já apareceu para o contexto, soma 1
+        if seguinte in modelo[contexto]:
+            modelo[contexto][seguinte] += 1
+        # Caso contrário, começa a contagem em 1
+        else:
+            modelo[contexto][seguinte] = 1
+
+    # Devolve o modelo completo
+    return modelo
+
+#3.2
+
+def gerar(modelo, max_tokens=40):
+    possiveis = []
+    for ctx in modelo: # procura no modelo todas as chaves (contextos) que começam com ponto
+        if ctx[0] == ".": # e que não têm mais nenhum ponto no resto
+            tem_fim = False
+            for tok in ctx[1:]:
+                if tok in fim:
+                    tem_fim = True
+            if not tem_fim:
+                possiveis.append(ctx)
+
+    # Caso não existam contextos iniciais no modelo, devolve lista vazia
+    if not possiveis:
+        return []
+
+    # Sortear um contexto inicial e iniciar a frase sem o "." inicial
+    contexto = random.choice(possiveis)
+    frase = list(contexto[1:])
+
+    # Gerar tokens até sair um sinal de fim, atingir max_tokens
+    # ou chegar a um contexto sem sucessores no modelo
+    while (len(frase) == 0 or frase[-1] not in fim) and len(frase) < max_tokens:
+        if contexto not in modelo or not modelo[contexto]:
+            break
+        # Escolher o próximo token proporcionalmente às frequências
+        novo = escolher_proxima(modelo[contexto])
+        frase.append(novo)
+        # remove o token mais antigo e junta o novo no fim
+        contexto = contexto[1:] + (novo,)
+
+    return frase
+
+#3.3
+
+def gerar_texto_n(modelo, n_frases):
+    todos_tokens = []
+    for _ in range(n_frases):
+        frase = gerar(modelo)
+        todos_tokens.extend(frase)
+    return formatar(todos_tokens)
+
+
         
 def main():
     print(info(extrair_corpo(ler_linhas("texto.txt"))))
