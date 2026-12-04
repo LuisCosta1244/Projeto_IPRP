@@ -317,6 +317,13 @@ def guardar_texto(texto, nome):
         f.write(texto)
 
 
+#Misturar autores (extra)
+def carregar_dois_autores(fich1, fich2):
+    tokens_1 = tokenizar("\n".join(extrair_corpo(ler_linhas(fich1)))) #Carrega e tokeniza o primeiro
+    tokens_2 = tokenizar("\n".join(extrair_corpo(ler_linhas(fich2)))) #Carrega e tokeniza o segundo 
+    
+    return tokens_1 + tokens_2     #Junta as duas listas de tokens num único corpus
+
         
 def main():
     linhas_ficheiro = ler_linhas("amor_de_perdicao.txt")
@@ -370,6 +377,20 @@ def main():
     with open("meu_texto.txt", "w", encoding="utf-8") as f:
         f.write(texto_final)
 
+
+    #Extra
+    print("\n--- Misturar Autores ---")
+    tokens_mistos = carregar_dois_autores("amor_de_perdicao.txt", "crime_padre_amaro.txt")
+    modelo_misto = construir_modelo(tokens_mistos, n_escolhido)
+
+    frases_mistas = []
+    for _ in range(5):
+        tokens_frase = gerar_temp(modelo_misto, temp_escolhida, max_tokens=40)
+        frases_mistas.append(formatar(tokens_frase))
+    texto_misto = "\n".join(frases_mistas)
+
+    print(texto_misto)
+    guardar_texto(texto_misto, "camilo_e_eca.txt")
 
 if __name__ == "__main__":
     main()
