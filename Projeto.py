@@ -1,3 +1,13 @@
+# ----------------------------------------------
+# Introdução à Programa ção e Resolu ção de Problemas
+# Mini-Projeto : Um Modelo de Linguagem Probabilístico
+#
+# Grupo :
+# 2025218580
+# 2022273027
+# ----------------------------------------------
+
+
 import random
 
 #1.1
