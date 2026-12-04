@@ -1,3 +1,13 @@
+# ----------------------------------------------
+# Introdução à Programa ção e Resolu ção de Problemas
+# Mini-Projeto : Um Modelo de Linguagem Probabilístico
+#
+# Grupo :
+# 2025218580
+# 2022273027
+# ----------------------------------------------
+
+
 import random
 
 #1.1
@@ -12,26 +22,23 @@ def ler_linhas(nome):
 # devolvendo apenas as linhas do conteúdo
 def extrair_corpo(linhas):
     inicio = 0
-    fim = len(linhas)
+    FIM = len(linhas)
     for i, linha in enumerate(linhas):
         if linha[0:12] == "*** START OF": # se os primeiros 12 caracteres da linha for ...
             inicio = i + 1           
         if linha[:10] == "*** END OF": # se os últimos 10 caracteres da linha for ...
-            fim = i
-    return linhas[inicio:fim]
+            FIM = i
+    return linhas[inicio:FIM]
 
-def info(linhas):
-    i=len(linhas)
-    c=0
+def info_linhas(linhas):
+    total_caracteres = 0
     for linha in linhas:
-        linha=linha.split(" ")
-        for l in linha: #VERIFICAR SE É PARA CONTAR ESPAÇOS OU NAO
-            c+=len(l)
-    return print(f"{i} linhas e {c} caractéres")
+        total_caracteres += len(linha)
+    return len(linhas), total_caracteres
 
 #1.2
 
-fim = (".", "!", "?", ",")
+FIM = (".", "!", "?")
 def tokenizar(texto):
     texto = texto.lower() # em minúsculas
     tokens = [] # lista onde vai guardar os tokens finais
@@ -45,8 +52,8 @@ def tokenizar(texto):
             if palavra != "": # limpa a variável e guarda na lista
                 tokens.append(palavra) # adiciona à lista
                 palavra = ""
-            if texto[i] in fim: # se for um ponto, virgula, exclamação, ...
-                if len(tokens) == 0 or tokens[-1] not in fim: # se estiver vazia ou se o último não for um sinal
+            if texto[i] in FIM: # se for um ponto, virgula, exclamação, ...
+                if len(tokens) == 0 or tokens[-1] not in FIM: # se estiver vazia ou se o último não for um sinal
                     tokens.append(texto[i]) # adiciona à lista
     if palavra != "": # se terminar numa letra, guarda a última palavra
         tokens.append(palavra)
@@ -121,14 +128,14 @@ def escolher_proxima(sucessores): # dicionário interior de uma palavra e sortei
 
 #2.4
 
-def gerar_frase(modelo, max_tokens = 30):
-    if "." not in modelo or not modelo["."]: # se não existir ponto ou se o dicionário do ponto estiver vazio
-        return ""
+def gerar_frase(modelo, max_tokens=30):
+    if "." not in modelo or not modelo["."]:
+        return []
     
     primeira_palavra = escolher_proxima(modelo["."]) # sorteia a primeira palavra --> a seguir a ponto
     frase = [primeira_palavra] # colocar numa lista para ir adicionando as palavras seguintes
     
-    while len(frase) < max_tokens and frase[-1] not in fim: # garante que a frase nunca ultrapassa o limite de tokens e que termina com um pontuação
+    while len(frase) < max_tokens and frase[-1] not in FIM: # garante que a frase nunca ultrapassa o limite de tokens e que termina com um pontuação
         palavra_atual = frase[-1] # a palavra atual é a última da lista
         if palavra_atual not in modelo or not modelo[palavra_atual]:
             break
@@ -144,7 +151,7 @@ def formatar(tokens):
     inicio_frase = True
     
     for token in tokens:
-        if token in fim: # se for um sinal de pontuação
+        if token in FIM: # se for um sinal de pontuação
             resultado += token
             inicio_frase = True # a próxima palavra será o início de uma frase
         elif inicio_frase: # se for o início de uma frase
@@ -157,9 +164,9 @@ def formatar(tokens):
             
     return resultado
 
-def gerar_texto(modelo, n_frase):
+def gerar_texto(modelo, n_frases):
     todos_tokens = []
-    for i in range (n_frase):
+    for i in range (n_frases):
         frase = gerar_frase(modelo)
         todos_tokens.extend(frase) # adiciona os tokens da frase à lista geral
     return formatar(todos_tokens) # formata a lista de tokens em uma string
@@ -203,11 +210,11 @@ def gerar(modelo, max_tokens=40):
     possiveis = []
     for ctx in modelo: # procura no modelo todas as chaves (contextos) que começam com ponto
         if ctx[0] == ".": # e que não têm mais nenhum ponto no resto
-            tem_fim = False
+            tem_FIM = False
             for tok in ctx[1:]:
-                if tok in fim:
-                    tem_fim = True
-            if not tem_fim:
+                if tok in FIM:
+                    tem_FIM = True
+            if not tem_FIM:
                 possiveis.append(ctx)
 
     # Caso não existam contextos iniciais no modelo, devolve lista vazia
@@ -218,15 +225,15 @@ def gerar(modelo, max_tokens=40):
     contexto = random.choice(possiveis)
     frase = list(contexto[1:])
 
-    # Gerar tokens até sair um sinal de fim, atingir max_tokens
+    # Gerar tokens até sair um sinal de FIM, atingir max_tokens
     # ou chegar a um contexto sem sucessores no modelo
-    while (len(frase) == 0 or frase[-1] not in fim) and len(frase) < max_tokens:
+    while (len(frase) == 0 or frase[-1] not in FIM) and len(frase) < max_tokens:
         if contexto not in modelo or not modelo[contexto]:
             break
         # Escolher o próximo token proporcionalmente às frequências
         novo = escolher_proxima(modelo[contexto])
         frase.append(novo)
-        # remove o token mais antigo e junta o novo no fim
+        # remove o token mais antigo e junta o novo no FIM
         contexto = contexto[1:] + (novo,)
 
     return frase
@@ -280,11 +287,11 @@ def gerar_temp(modelo, T, max_tokens=40):
     possiveis = []
     for ctx in modelo:
         if ctx[0] == ".":
-            tem_fim = False
+            tem_FIM = False
             for tok in ctx[1:]:
-                if tok in fim:
-                    tem_fim = True
-            if not tem_fim:
+                if tok in FIM:
+                    tem_FIM = True
+            if not tem_FIM:
                 possiveis.append(ctx)
 
     if not possiveis:
@@ -293,7 +300,7 @@ def gerar_temp(modelo, T, max_tokens=40):
     contexto = random.choice(possiveis)
     frase = list(contexto[1:])
 
-    while (len(frase) == 0 or frase[-1] not in fim) and len(frase) < max_tokens:
+    while (len(frase) == 0 or frase[-1] not in FIM) and len(frase) < max_tokens:
         if contexto not in modelo or not modelo[contexto]:
             break
         novo = escolher_proxima_temp(modelo[contexto], T)
@@ -312,8 +319,56 @@ def guardar_texto(texto, nome):
 
         
 def main():
-    print(extrair_corpo(ler_linhas("texto.txt")))
-    print(top_n(contar_frequencias(tokenizar("O gato come.\nO gato dorme.\nO cão dorme.")),10))
+    linhas_ficheiro = ler_linhas("amor_de_perdicao.txt")
+    linhas = extrair_corpo(linhas_ficheiro)
+
+    n_linhas, n_chars = info_linhas(linhas)
+    print("Número de linhas:", n_linhas)
+    print("Número de caracteres:", n_chars)
+
+    texto = "\n".join(linhas)
+    tokens = tokenizar(texto)
+    print("Total de tokens:", len(tokens))
+
+    freqs = contar_frequencias(tokens)
+    print("Vocabulário (tokens únicos):", len(freqs))
+
+    print("\n--- Top 10 tokens mais frequentes ---")
+    for token, contagem in top_n(freqs, 10):
+        print(f"{token!r}: {contagem}")
+
+    print("\n--- Geração com Bigramas (n=1) ---")
+    modelo_bi = construir_bigramas(tokens)
+    texto_bi = gerar_texto(modelo_bi, n_frases=5)
+    print(texto_bi)
+
+    print("\n--- Comparação de N-gramas ---")
+    for n in (1, 2, 3, 4):
+        modelo_n = construir_modelo(tokens, n)
+        frase = " ".join(gerar(modelo_n, max_tokens=40))
+        print(f"[n={n}] {frase}")
+
+    print("\n--- Comparação de Temperaturas (n=2) ---")
+    modelo_2 = construir_modelo(tokens, 2)
+    for temp in (0.2, 0.8, 1.5):
+        frase_temp = " ".join(gerar_temp(modelo_2, temp, max_tokens=40))
+        print(f"[T={temp}] {frase_temp}")
+
+    n_escolhido = 2
+    temp_escolhida = 0.8
+    modelo_final = construir_modelo(tokens, n_escolhido)
+
+    frases_finais = []
+    for _ in range(5):
+        tokens_frase = gerar_temp(modelo_final, temp_escolhida, max_tokens=40)
+        frases_finais.append(" ".join(tokens_frase))
+    texto_final = "\n".join(frases_finais)
+
+    print("\n--- Texto Final Gerado ---")
+    print(texto_final)
+
+    with open("meu_texto.txt", "w", encoding="utf-8") as f:
+        f.write(texto_final)
 
 
 if __name__ == "__main__":
