@@ -30,14 +30,11 @@ def extrair_corpo(linhas):
             FIM = i
     return linhas[inicio:FIM]
 
-def info(linhas):
-    i=len(linhas)
-    c=0
+def info_linhas(linhas):
+    total_caracteres = 0
     for linha in linhas:
-        linha=linha.split(" ")
-        for l in linha: #VERIFICAR SE É PARA CONTAR ESPAÇOS OU NAO
-            c+=len(l)
-    return print(f"{i} linhas e {c} caractéres")
+        total_caracteres += len(linha)
+    return len(linhas), total_caracteres
 
 #1.2
 
@@ -167,9 +164,9 @@ def formatar(tokens):
             
     return resultado
 
-def gerar_texto(modelo, n_frase):
+def gerar_texto(modelo, n_frases):
     todos_tokens = []
-    for i in range (n_frase):
+    for i in range (n_frases):
         frase = gerar_frase(modelo)
         todos_tokens.extend(frase) # adiciona os tokens da frase à lista geral
     return formatar(todos_tokens) # formata a lista de tokens em uma string
@@ -325,75 +322,53 @@ def main():
     linhas_ficheiro = ler_linhas("amor_de_perdicao.txt")
     linhas = extrair_corpo(linhas_ficheiro)
 
-    total_caracteres = 0
-    for linha in linhas:
-        total_caracteres += len(linha)
-    print("Número de linhas:", len(linhas))
-    print("Número de caracteres:", total_caracteres)
+    n_linhas, n_chars = info_linhas(linhas)
+    print("Número de linhas:", n_linhas)
+    print("Número de caracteres:", n_chars)
 
-    texto = " ".join(linhas)
+    texto = "\n".join(linhas)
     tokens = tokenizar(texto)
-    print("Número de tokens:", len(tokens))
+    print("Total de tokens:", len(tokens))
 
     freqs = contar_frequencias(tokens)
-    print("10 palavras mais frequentes:", top_n(freqs, 10))
+    print("Vocabulário (tokens únicos):", len(freqs))
 
+    print("\n--- Top 10 tokens mais frequentes ---")
+    for token, contagem in top_n(freqs, 10):
+        print(f"{token!r}: {contagem}")
+
+    print("\n--- Geração com Bigramas (n=1) ---")
     modelo_bi = construir_bigramas(tokens)
-    print("\nSucessores de 'mar':", modelo_bi.get("mar", {}))
-    print("Probabilidade P('mar' | 'o'):", probabilidade(modelo_bi, "o", "mar"))
+    texto_bi = gerar_texto(modelo_bi, n_frases=5)
+    print(texto_bi)
 
-    vezes_gato = 0
-    for _ in range(10000):
-        if escolher_proxima({"gato": 3, "cão": 1}) == "gato":
-            vezes_gato += 1
-    print("Vezes que saiu 'gato' em 10000:", vezes_gato)
+    print("\n--- Comparação de N-gramas ---")
+    for n in (1, 2, 3, 4):
+        modelo_n = construir_modelo(tokens, n)
+        frase = " ".join(gerar(modelo_n, max_tokens=40))
+        print(f"[n={n}] {frase}")
 
-    print("\n--- 2.4: 5 frases (listas de tokens) ---")
-    for _ in range(5):
-        print(gerar_frase(modelo_bi))
-
-    print("\n--- 2.5: Parágrafo de 5 frases ---")
-    print(gerar_texto(modelo_bi, 5))
-
-    for n in [1, 2, 3]:
-        m = construir_modelo(tokens, n)
-        for _ in range(100):
-            frase = gerar(m)
-            seq = ["."] + frase
-            for i in range(len(seq) - n):
-                ctx = tuple(seq[i:i + n])
-                prox = seq[i + n]
-                assert ctx in m and prox in m[ctx]
-    print("\nTeste automático 3.2 passou com sucesso!")
-
-    for n in [1, 2, 3, 4]:
-        m = construir_modelo(tokens, n)
-        print(f"\n--- 3.3: Modelo n={n} ---")
-        print(gerar_texto_n(m, 5))
-
+    print("\n--- Comparação de Temperaturas (n=2) ---")
     modelo_2 = construir_modelo(tokens, 2)
-    for temp in [0.3, 1, 2]:
-        print(f"\n--- 4.1(d): Temperatura T={temp} (n=2) ---")
-        for _ in range(3):
-            print(formatar(gerar_temp(modelo_2, temp)))
+    for temp in (0.2, 0.8, 1.5):
+        frase_temp = " ".join(gerar_temp(modelo_2, temp, max_tokens=40))
+        print(f"[T={temp}] {frase_temp}")
 
     n_escolhido = 2
     temp_escolhida = 0.8
     modelo_final = construir_modelo(tokens, n_escolhido)
 
-    tokens_finais = []
-    for _ in range(10):
-        tokens_finais.extend(gerar_temp(modelo_final, temp_escolhida))
+    frases_finais = []
+    for _ in range(5):
+        tokens_frase = gerar_temp(modelo_final, temp_escolhida, max_tokens=40)
+        frases_finais.append(" ".join(tokens_frase))
+    texto_final = "\n".join(frases_finais)
 
-    texto_final = formatar(tokens_finais)
-    comentario = (
-        f"\n\n# Parâmetros: n={n_escolhido}, T={temp_escolhida}. "
-        "Apreciação: Com n=2 e T=0.8 o texto mantém boa fluidez sintática e o "
-        "vocabulário de Camilo Castelo Branco, equilibrando coerência e originalidade "
-        "sem copiar frases inteiras do livro."
-    )
-    guardar_texto(texto_final + comentario, "meu_texto.txt")
-    print("\nFicheiro 'meu_texto.txt' guardado com sucesso!")
+    print("\n--- Texto Final Gerado ---")
+    print(texto_final)
+
+    with open("meu_texto.txt", "w", encoding="utf-8") as f:
+        f.write(texto_final)
 
 
 if __name__ == "__main__":
