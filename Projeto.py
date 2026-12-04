@@ -115,12 +115,12 @@ def escolher_proxima(sucessores):
 #2.4
 
 def gerar_frase(modelo, max_tokens = 30):
-    
+    return 0
 
 
 def main():
-    print(info(extrair_corpo(ler_linhas("texto.txt"))))
-    print(top_n(contar_frequencias(tokenizar("O gato come.\nO gato dorme.\nO cão dorme.")),2))
+    print(extrair_corpo(ler_linhas("texto.txt")))
+    print(top_n(contar_frequencias(tokenizar("O gato come.\nO gato dorme.\nO cão dorme.")),10))
 
 
 if __name__ == "__main__":
